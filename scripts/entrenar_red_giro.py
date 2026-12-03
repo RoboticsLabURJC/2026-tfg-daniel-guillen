@@ -27,9 +27,9 @@ def a_grados(giro):
 # Cargar los dos ficheros y juntarlos.
 datos = [torch.load(fichero) for fichero in DATASETS]
 # Transformada: se guardan en half (media precisión) para ocupar menos.
-imagenes = torch.cat([d["imagenes"] for d in datos]).float()  # Imágenes
+imagenes = torch.cat([d["imagenes"] for d in datos]).float()
 giros = torch.cat([d["giros"] for d in datos])                # Etiqueta
-distancias = torch.cat([d["distancias"] for d in datos])      # Distancia
+distancias = torch.cat([d["distancias"] for d in datos])
 robot = torch.cat([d["robots"] for d in datos])               # de qué robot es cada foto
 
 # Separar entrenamiento y test por robots (no por fotos sueltas): las fotos

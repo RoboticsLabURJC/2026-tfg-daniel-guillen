@@ -359,14 +359,11 @@ def estimated_cube_yaw(
   """Giro del cubo respecto a la pinza que adivina la red de visión, (sin, cos) de 4·giro."""
   global _red_giro
   if _red_giro is None:
-    # Montar la red vacía en la GPU, cargarle los pesos entrenados y ponerla
-    # en modo examen (tutorial de PyTorch "Save and Load the Model").
+    # Tutorial de PyTorch "Save and Load the Model".
     _red_giro = RedGiro().to(env.device)
     _red_giro.load_state_dict(torch.load(pesos, map_location=env.device, weights_only=True))
     _red_giro.eval()
-  # La misma imagen que ve el actor (y con la que se entrenó la red).
   imagen = manipulation_mdp.camera_depth(env, sensor_name, cutoff_distance)
-  # Pasarla por la red sin entrenarla y devolver lo que dice: (N, 2).
   with torch.no_grad():
     return _red_giro(imagen)
   
@@ -398,24 +395,23 @@ class alignment_progress:
     diff = (gripper_yaw - cube_yaw) % (math.pi / 2)
     alineada = 1 - torch.minimum(diff, math.pi / 2 - diff) / (math.pi / 4)
     potencial = cerca * alineada
-    # Lo que ha mejorado desde el paso anterior (0 en el primer paso del episodio).
     mejora = gamma * potencial - self.anterior
     mejora[self.nuevo] = 0.0
     self.anterior = potencial
     self.nuevo[:] = False
-    # mjlab multiplica cada recompensa por step_dt: se divide para que cuente
-    # la mejora entera.
+    # mjlab multiplica cada recompensa por step_dt.
     return mejora / env.step_dt
 
 
 class first_touch_alignment:
-  """Paga una sola vez por episodio, cuando los dos dedos tocan el cubo por
+  """Paga una sola vez por encargo, cuando los dos dedos tocan el cubo por
   primera vez: 1 si la pinza llega alineada, 0 en diagonal. Se mide al tocarlo,
   así premia girar la muñeca antes de coger y no se puede repetir."""
 
   def __init__(self, cfg, env):
-    # Robots que ya han cobrado en este episodio.
+    # Robots que ya han cobrado en este encargo.
     self.pagado = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+    self.destino_anterior = torch.zeros(env.num_envs, 3, device=env.device)
 
   def reset(self, env_ids=None):
     if env_ids is None:
@@ -423,12 +419,14 @@ class first_touch_alignment:
     self.pagado[env_ids] = False
 
   def __call__(self, env, object_name, left_sensor_name, right_sensor_name, asset_cfg):
+    # Encargo nuevo (cambia el destino): puede volver a cobrar.
+    destino = env.command_manager.get_term("lift_height").target_pos
+    self.pagado &= ~(destino != self.destino_anterior).any(dim=-1)
+    self.destino_anterior = destino.clone()
     toca = finger_contact_grasp(env, left_sensor_name, right_sensor_name) > 0
     primera_vez = toca & ~self.pagado
     self.pagado |= toca
-    # Alineada: 1 alineada, 0 con 20° o más de error. Con 45° (como en
-    # gripper_cube_alignment) tocar 13° torcido ya cobraba el 71 % y no
-    # aprendía a girar hacia uno de los lados.
+    # 1 alineada, 0 con 20° o más de error.
     robot = env.scene[asset_cfg.name]
     _, _, gripper_yaw = euler_xyz_from_quat(robot.data.site_quat_w[:, asset_cfg.site_ids[0]])
     _, _, cube_yaw = euler_xyz_from_quat(env.scene[object_name].data.root_link_quat_w)

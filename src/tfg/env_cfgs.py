@@ -278,16 +278,6 @@ def ur5e_pick_place_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
       {"step": 4000 * 24, "weight": -10.0},
       {"step": 5000 * 24, "weight": -15.0},
     ]
-    cfg.curriculum["align_progress_weight"] = CurriculumTermCfg(
-      func=manipulation_mdp.reward_curriculum,
-      params={
-        "reward_name": "align_progress",
-        "stages": [
-          {"step": 0, "weight": 0.0},
-          {"step": 3000 * 24, "weight": 5.0},
-        ],
-      },
-    )
     cfg.curriculum["first_touch_aligned_weight"] = CurriculumTermCfg(
       func=manipulation_mdp.reward_curriculum,
       params={
@@ -295,6 +285,29 @@ def ur5e_pick_place_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
         "stages": [
           {"step": 0, "weight": 0.0},
           {"step": 3000 * 24, "weight": 20.0},
+        ],
+      },
+    )
+    # Recompensas que guían a girar la muñeca al principio y se apagan después:
+    # si siguen encendidas, gira la muñeca con el cubo ya cogido.
+    cfg.curriculum["grasp_aligned_weight"] = CurriculumTermCfg(
+      func=manipulation_mdp.reward_curriculum,
+      params={
+        "reward_name": "grasp_aligned",
+        "stages": [
+          {"step": 0, "weight": 2.0},
+          {"step": 12000 * 24, "weight": 0.0},
+        ],
+      },
+    )
+    cfg.curriculum["align_progress_weight"] = CurriculumTermCfg(
+      func=manipulation_mdp.reward_curriculum,
+      params={
+        "reward_name": "align_progress",
+        "stages": [
+          {"step": 0, "weight": 0.0},
+          {"step": 3000 * 24, "weight": 5.0},
+          {"step": 12000 * 24, "weight": 0.0},
         ],
       },
     )
@@ -307,6 +320,7 @@ def ur5e_pick_place_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   # Coger el cubo alineado (dedos sobre dos caras, no en las esquinas).
   # Paga solo con el cubo levantado: si pagaba antes, flotaba encima sin cogerlo.
   # Peso 2: con 5 sostenía el cubo en el aire en vez de soltarlo.
+  # Se apaga con el currículum.
   cfg.rewards["grasp_aligned"] = RewardTermCfg(
     func=tfg_mdp.gripper_cube_alignment,
     weight=2.0,
@@ -318,10 +332,10 @@ def ur5e_pick_place_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
       "asset_cfg": SceneEntityCfg("robot", site_names=("grasp_site",)),
     },
   )
-  
+
   # Ir alineándose al acercarse al cubo (recompensa por potencial): paga por
   # mejorar la alineación, no por estar alineada, así que flotar no cobra.
-  # Peso 0: se enciende con el currículum cuando ya sabe la tarea.
+  # Peso 0: se enciende y se apaga con el currículum.
   cfg.rewards["align_progress"] = RewardTermCfg(
     func=tfg_mdp.alignment_progress,
     weight=0.0,
@@ -333,8 +347,8 @@ def ur5e_pick_place_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     },
   )
 
-  # Llegar al cubo con la pinza alineada: paga una vez por episodio, al tocarlo
-  # con los dos dedos. Hace que alinearse valga de verdad (~10 % del episodio).
+  # Llegar al cubo con la pinza alineada: paga una vez por encargo, al tocarlo
+  # con los dos dedos.
   cfg.rewards["first_touch_aligned"] = RewardTermCfg(
     func=tfg_mdp.first_touch_alignment,
     weight=0.0,  # se enciende con el currículum
