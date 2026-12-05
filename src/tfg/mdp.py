@@ -17,7 +17,7 @@ if TYPE_CHECKING:
   from mjlab.envs import ManagerBasedRlEnv
   from mjlab.managers.metrics_manager import MetricsTermCfg
   from mjlab.managers.reward_manager import RewardTermCfg
-  
+
 _DEFAULT_ASSET_CFG = SceneEntityCfg("robot")
 
 from mjlab.tasks.manipulation.mdp.commands import (
@@ -124,6 +124,29 @@ def target_height_curriculum(
   command = env.command_manager.get_term(command_name)
   command.cfg.target_position_range.z = height
   return {"target_height_max": torch.tensor(height[1])}
+
+
+def cube_zone_curriculum(
+  env: ManagerBasedRlEnv,
+  env_ids: torch.Tensor,
+  command_name: str,
+  stages: list[tuple[int, tuple[float, float], tuple[float, float]]],
+) -> dict[str, torch.Tensor]:
+  """Agranda la zona donde aparece el cubo según la iteración del entrenamiento.
+
+  Cada etapa es (iteración en la que empieza, (x mínima, x máxima), (y mínima, y máxima)).
+  """
+  iteration = env.common_step_counter // 24  # 24 pasos por iteración (num_steps_per_env)
+
+  _, x, y = stages[0]
+  for start_iteration, stage_x, stage_y in stages:
+    if iteration >= start_iteration:
+      x, y = stage_x, stage_y
+
+  command = env.command_manager.get_term(command_name)
+  command.cfg.object_pose_range.x = x
+  command.cfg.object_pose_range.y = y
+  return {"cube_x_max": torch.tensor(x[1]), "cube_y_max": torch.tensor(y[1])}
 
 
 def released_at_target(
@@ -366,7 +389,7 @@ def estimated_cube_yaw(
   imagen = manipulation_mdp.camera_depth(env, sensor_name, cutoff_distance)
   with torch.no_grad():
     return _red_giro(imagen)
-  
+
 class alignment_progress:
   """Recompensa por potencial (Ng et al., 1999): paga por acercarse al cubo con
   la pinza alineada respecto al paso anterior. Quedarse quieta no cobra."""
@@ -434,3 +457,50 @@ class first_touch_alignment:
     alineada = (1 - torch.minimum(diff, math.pi / 2 - diff) / math.radians(20)).clamp(min=0)
     # Se divide entre step_dt para que el peso sean los puntos que cobra.
     return primera_vez.float() * alineada / env.step_dt
+
+def cube_moved_without_grasp(env, object_name, left_sensor_name, right_sensor_name):
+  """Cuánto se mueve el cubo sin estar cogido con los dos dedos: su giro (rad/s)
+  más 5 veces su desplazamiento (m/s). Para castigar empujarlo o girarlo
+  rozándolo en vez de girar la pinza."""
+  obj = env.scene[object_name].data
+  cogido = finger_contact_grasp(env, left_sensor_name, right_sensor_name) > 0
+  giro = obj.root_link_ang_vel_w[:, 2].abs()
+  desplazamiento = obj.root_link_lin_vel_w[:, :2].norm(dim=-1)
+  return (~cogido).float() * (giro + 5 * desplazamiento)
+
+def cube_visible(env, sensor_name, object_name, cutoff_distance, min_pixels):
+  """True si la cámara ve el cubo: al menos min_pixels píxeles de la imagen
+  son del cubo y están a menos de cutoff_distance (lo que ve la red)."""
+  camara = env.scene[sensor_name]
+  objeto = camara.data.segmentation[..., 0]   # (robots, 32, 32): qué geom hay en cada píxel
+  distancia = camara.data.depth[..., 0]       # (robots, 32, 32): a qué distancia
+  geoms_cubo = env.scene[object_name].indexing.geom_ids
+  # Píxeles del cubo y a menos de cutoff_distance.
+  del_cubo = torch.isin(objeto, geoms_cubo) & (distancia < cutoff_distance)
+  # Contarlos por robot y comparar con min_pixels.
+  return del_cubo.flatten(1).sum(-1) >= min_pixels
+
+class cube_found:
+  """Paga una sola vez por encargo, la primera vez que la cámara ve el cubo.
+  Así premia encontrarlo, no quedarse mirándolo."""
+
+  def __init__(self, cfg, env):
+    # Robots que ya han cobrado en este encargo.
+    self.pagado = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+    self.destino_anterior = torch.zeros(env.num_envs, 3, device=env.device)
+
+  def reset(self, env_ids=None):
+    if env_ids is None:
+      env_ids = slice(None)
+    self.pagado[env_ids] = False
+
+  def __call__(self, env, sensor_name, object_name, cutoff_distance, min_pixels):
+    # Encargo nuevo (cambia el destino): puede volver a cobrar.
+    destino = env.command_manager.get_term("lift_height").target_pos
+    self.pagado &= ~(destino != self.destino_anterior).any(dim=-1)
+    self.destino_anterior = destino.clone()
+    visto = cube_visible(env, sensor_name, object_name, cutoff_distance, min_pixels)
+    primera_vez = visto & ~self.pagado
+    self.pagado |= visto
+    # Se divide entre step_dt para que el peso sean los puntos que cobra.
+    return primera_vez.float() / env.step_dt

@@ -194,7 +194,7 @@ def yam_pick_place_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   cfg = yam_lift_cube_vision_env_cfg(
     cam_type="depth", play=play, make_base_cfg=make_pick_place_env_cfg
   )
-  
+
   actor_obs = cfg.observations["actor"]
   actor_obs.terms["goal_position"] = ObservationTermCfg(
     func=tfg_mdp.target_position_base,
@@ -204,11 +204,11 @@ def yam_pick_place_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     },
     # NOTE: No noise for goal position.
   )
-  
+
   if play:
     cfg.commands["lift_height"].target_position_range.z = (0.02, 0.02)
     cfg.commands["lift_height"].resampling_time_range = (4.0, 6.0)
-  
+
   return cfg
 
 def ur5e_pick_place_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
@@ -219,7 +219,7 @@ def ur5e_pick_place_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   cfg = yam_pick_place_env_cfg(play=play)
 
   cfg.scene.entities["robot"] = get_ur5e_robot_cfg()
-  
+
   joint_pos_action = cfg.actions["joint_pos"]
   assert isinstance(joint_pos_action, JointPositionActionCfg)
   # La pinza se mueve como la Robotiq 2F-85 real: a 150 mm/s como mucho
@@ -284,30 +284,52 @@ def ur5e_pick_place_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
         "reward_name": "first_touch_aligned",
         "stages": [
           {"step": 0, "weight": 0.0},
-          {"step": 3000 * 24, "weight": 20.0},
+          {"step": 4000 * 24, "weight": 20.0},
         ],
       },
     )
-    # Recompensas que guían a girar la muñeca al principio y se apagan después:
-    # si siguen encendidas, gira la muñeca con el cubo ya cogido.
+
+    # grasp_aligned guía a girar la muñeca y se apaga después: paga con el cubo
+    # cogido y, si sigue encendida, gira la muñeca con él. Se enciende en la 4000
+    # y no desde el principio: como paga por tener el cubo en el aire, sujetarlo
+    # pagaba más y el robot tardaba mucho más en aprender a soltarlo.
+    # align_progress no se apaga: es por potencial y no cobra con el cubo cogido.
     cfg.curriculum["grasp_aligned_weight"] = CurriculumTermCfg(
       func=manipulation_mdp.reward_curriculum,
       params={
         "reward_name": "grasp_aligned",
         "stages": [
-          {"step": 0, "weight": 2.0},
-          {"step": 12000 * 24, "weight": 0.0},
+          {"step": 0, "weight": 0.0},
+          {"step": 4000 * 24, "weight": 2.0},
+          {"step": 9000 * 24, "weight": 0.0},
         ],
       },
     )
+
     cfg.curriculum["align_progress_weight"] = CurriculumTermCfg(
       func=manipulation_mdp.reward_curriculum,
       params={
         "reward_name": "align_progress",
         "stages": [
           {"step": 0, "weight": 0.0},
-          {"step": 3000 * 24, "weight": 5.0},
-          {"step": 12000 * 24, "weight": 0.0},
+          {"step": 4000 * 24, "weight": 5.0},
+        ],
+      },
+    )
+
+    # Castigo por mover el cubo sin cogerlo, en rampa y suave: con −20 de golpe
+    # en la 3000 (aún cogía el cubo solo el 34 % de las veces) no tocarlo le
+    # salía mejor que intentarlo y dejó de tocarlo. Con −5 le quita ~12 puntos
+    # por episodio frente a los ~32 de hacer la tarea.
+    cfg.curriculum["cube_moved_weight"] = CurriculumTermCfg(
+      func=manipulation_mdp.reward_curriculum,
+      params={
+        "reward_name": "cube_moved",
+        "stages": [
+          {"step": 0, "weight": 0.0},
+          {"step": 4000 * 24, "weight": -1.0},
+          {"step": 5000 * 24, "weight": -3.0},
+          {"step": 6000 * 24, "weight": -5.0},
         ],
       },
     )
@@ -320,7 +342,7 @@ def ur5e_pick_place_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   # Coger el cubo alineado (dedos sobre dos caras, no en las esquinas).
   # Paga solo con el cubo levantado: si pagaba antes, flotaba encima sin cogerlo.
   # Peso 2: con 5 sostenía el cubo en el aire en vez de soltarlo.
-  # Se apaga con el currículum.
+  # Se enciende y se apaga con el currículum.
   cfg.rewards["grasp_aligned"] = RewardTermCfg(
     func=tfg_mdp.gripper_cube_alignment,
     weight=2.0,
@@ -335,7 +357,7 @@ def ur5e_pick_place_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
 
   # Ir alineándose al acercarse al cubo (recompensa por potencial): paga por
   # mejorar la alineación, no por estar alineada, así que flotar no cobra.
-  # Peso 0: se enciende y se apaga con el currículum.
+  # Peso 0: se enciende con el currículum.
   cfg.rewards["align_progress"] = RewardTermCfg(
     func=tfg_mdp.alignment_progress,
     weight=0.0,
@@ -380,6 +402,18 @@ def ur5e_pick_place_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     },
   )
 
+  # Castigo por mover el cubo sin tenerlo cogido: sin él, el robot aprendía a
+  # girar la pinza a medias y enderezar el cubo empujándolo.
+  cfg.rewards["cube_moved"] = RewardTermCfg(
+    func=tfg_mdp.cube_moved_without_grasp,
+    weight=0.0,  # se enciende con el currículum
+    params={
+      "object_name": "cube",
+      "left_sensor_name": "left_finger_cube_contact",
+      "right_sensor_name": "right_finger_cube_contact",
+    },
+  )
+
   # Zonas del cubo y del destino: la misma para los dos, dentro de lo que ve
   # la cámara de la muñeca en reposo (x 0.31–0.66, |y| 0.14 cerca y 0.19
   # lejos), para que siempre vea el cubo al empezar. Antes eran dos zonas
@@ -392,14 +426,14 @@ def ur5e_pick_place_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   command.target_position_range.y = (-0.15, 0.15)
 
   cfg.viewer.body_name = "base"
-  
+
   # Giro exacto del cubo, solo para el crítico (el robot real no lo tiene).
   cube_yaw = ObservationTermCfg(
     func=tfg_mdp.gripper_cube_yaw,
     params={"object_name": "cube", "asset_cfg": SceneEntityCfg("robot", site_names=("grasp_site",))},
   )
   cfg.observations["critic"].terms["cube_yaw"] = cube_yaw
-  
+
   # Giro del cubo según la red de visión (red_giro.py): el robot real sí lo tiene.
   cfg.observations["actor"].terms["cube_yaw_vision"] = ObservationTermCfg(
     func=tfg_mdp.estimated_cube_yaw,
@@ -410,6 +444,62 @@ def ur5e_pick_place_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     },
   )
 
+  return cfg
+
+def ur5e_search_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """Pick and place del UR5e buscando el cubo: puede aparecer fuera de lo que
+  ve la cámara al empezar."""
+  cfg = ur5e_pick_place_env_cfg(play=play)
+  # Cambios de la búsqueda.
+  # La cámara da también la segmentación (qué objeto se ve en cada píxel),
+  # para saber si el cubo está a la vista. La red sigue viendo solo la profundidad.
+  for sensor in cfg.scene.sensors:
+    if sensor.name == "camera_d405":
+      sensor.data_types = ("depth", "segmentation")
+
+  # Encontrar el cubo: paga una vez por encargo, la primera vez que la cámara
+  # lo ve (al menos 2 píxeles a menos de 0,5 m, lo que ve la red).
+  cfg.rewards["cube_found"] = RewardTermCfg(
+    func=tfg_mdp.cube_found,
+    weight=10.0,
+    params={
+      "sensor_name": "camera_d405",
+      "object_name": "cube",
+      "cutoff_distance": 0.5,
+      "min_pixels": 2,
+    },
+  )
+
+   # Más tiempo por encargo para buscar el cubo: sin búsqueda termina en ~2 s
+  # (99 % antes de 1,9 s, medido con el modelo de la 10.000); de 8 a 12 s deja
+  # tiempo de sobra para barrer la mesa mientras aprende.
+  cfg.commands["lift_height"].resampling_time_range = (8.0, 12.0)
+  if not play:
+    # Episodios más largos para que siga habiendo ~3 encargos por episodio.
+    cfg.episode_length_s = 30.0
+
+  # Zona del cubo: empieza en la de siempre (la cámara lo ve al empezar) y se
+  # agranda por etapas hasta la de la batería difícil. El destino no cambia.
+  # Se parte del modelo de la iteración 10.000 y mjlab sigue contando desde ahí
+  # (recupera el contador de los currículos), así que las etapas se suman a inicio.
+  zona_grande = ((0.20, 0.75), (-0.35, 0.35))
+  inicio = 10000
+  if play:
+    command = cfg.commands["lift_height"]
+    command.object_pose_range.x, command.object_pose_range.y = zona_grande
+  else:
+    cfg.curriculum["cube_zone"] = CurriculumTermCfg(
+      func=tfg_mdp.cube_zone_curriculum,
+      params={
+        "command_name": "lift_height",
+        "stages": [
+          (inicio, (0.33, 0.62), (-0.15, 0.15)),
+          (inicio + 1000, (0.28, 0.67), (-0.22, 0.22)),
+          (inicio + 2000, (0.24, 0.71), (-0.29, 0.29)),
+          (inicio + 3000, *zona_grande),
+        ],
+      },
+    )
   return cfg
 
 

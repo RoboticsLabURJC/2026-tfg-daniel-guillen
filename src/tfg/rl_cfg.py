@@ -117,6 +117,12 @@ def ur5e_pick_place_ppo_runner_cfg() -> RslRlOnPolicyRunnerCfg:
   cfg.experiment_name = "ur5e_pick_place"
   return cfg
 
+def ur5e_search_ppo_runner_cfg() -> RslRlOnPolicyRunnerCfg:
+  """Igual que el pick and place del UR5e, guardando en otra carpeta de logs."""
+  cfg = ur5e_pick_place_ppo_runner_cfg()
+  cfg.experiment_name = "ur5e_search"
+  return cfg
+
 
 def yam_multi_cube_seg_ppo_runner_cfg() -> RslRlOnPolicyRunnerCfg:
   return RslRlOnPolicyRunnerCfg(
