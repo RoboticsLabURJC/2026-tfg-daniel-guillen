@@ -1,0 +1,1911 @@
+<sdf version='1.11'>
+  <world name='default'>
+    <plugin filename="gz-sim-physics-system"
+            name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system"
+            name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system"
+            name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system"
+            name="gz::sim::systems::Sensors">
+        <render_engine>ogre2</render_engine>
+    </plugin>
+    <gravity>0 0 -9.8100000000000005</gravity>
+    <magnetic_field>0 -0.5 0</magnetic_field>
+    <wind>
+      <linear_velocity>0 0 0</linear_velocity>
+    </wind>
+    <physics default='false' type='ode'>
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <max_contacts>20</max_contacts>
+    </physics>
+    <model name='static'>
+      <static>true</static>
+      <self_collide>false</self_collide>
+      <allow_auto_disable>true</allow_auto_disable>
+      <enable_wind>false</enable_wind>
+      <pose>0 0 0 0 0 0</pose>
+      <link name='link_0'>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>1</mass>
+          <inertia>
+            <ixx>1</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1</iyy>
+            <iyz>0</iyz>
+            <izz>1</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <light name='sun' type='spot'>
+          <pose>0 0 1.5 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <intensity>1</intensity>
+          <direction>0 0 -1</direction>
+          <diffuse>0.699999988 0.699999988 0.699999988 1</diffuse>
+          <specular>0.300000012 0.300000012 0.300000012 1</specular>
+          <attenuation>
+            <range>10</range>
+            <linear>0</linear>
+            <constant>1</constant>
+            <quadratic>0</quadratic>
+          </attenuation>
+          <spot>
+            <inner_angle>0</inner_angle>
+            <outer_angle>1.5707963267948966</outer_angle>
+            <falloff>2</falloff>
+          </spot>
+        </light>
+      </link>
+    </model>
+    <model name='model_for_terrain'>
+      <static>false</static>
+      <self_collide>false</self_collide>
+      <allow_auto_disable>true</allow_auto_disable>
+      <enable_wind>false</enable_wind>
+      <pose>0 0 0 0 0 0</pose>
+      <link name='terrain'>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>0</mass>
+          <inertia>
+            <ixx>0</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>0</iyy>
+            <iyz>0</iyz>
+            <izz>0</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_terrain'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>1000000 1000000</size>
+            </plane>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_terrain'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>1000000 1000000</size>
+            </plane>
+          </geometry>
+          <cast_shadows>true</cast_shadows>
+          <laser_retro>0</laser_retro>
+          <transparency>0</transparency>
+          <visibility_flags>4294967295</visibility_flags>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.5 0.5 0.5 1</specular>
+            <emissive>0 0 0 1</emissive>
+            <render_order>0</render_order>
+            <lighting>true</lighting>
+            <double_sided>false</double_sided>
+            <shader type='pixel'/>
+          </material>
+        </visual>
+      </link>
+      <joint name='fixed_world_terrain_joint' type='fixed'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>world</parent>
+        <child>terrain</child>
+      </joint>
+    </model>
+    <model name='model_for_robot_mocap_base'>
+      <static>false</static>
+      <self_collide>false</self_collide>
+      <allow_auto_disable>true</allow_auto_disable>
+      <enable_wind>false</enable_wind>
+      <pose>0 0 0 0 0 0</pose>
+      <link name='robot_mocap_base'>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>0</mass>
+          <inertia>
+            <ixx>0</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>0</iyy>
+            <iyz>0</iyz>
+            <izz>0</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <light name='robot_spotlight' type='spot'>
+          <pose>0 -1 2 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <intensity>1</intensity>
+          <direction>0 0 -1</direction>
+          <diffuse>0.699999988 0.699999988 0.699999988 1</diffuse>
+          <specular>0.300000012 0.300000012 0.300000012 1</specular>
+          <attenuation>
+            <range>10</range>
+            <linear>0</linear>
+            <constant>1</constant>
+            <quadratic>0</quadratic>
+          </attenuation>
+          <spot>
+            <inner_angle>0</inner_angle>
+            <outer_angle>1.5707963267948966</outer_angle>
+            <falloff>2</falloff>
+          </spot>
+        </light>
+      </link>
+      <link name='robot_base'>
+        <pose relative_to='robot_mocap_base'>0 0 0 0 0 3.1415926535897931</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>4</mass>
+          <inertia>
+            <ixx>0.0044333300000000001</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>0.0044333300000000001</iyy>
+            <iyz>0</iyz>
+            <izz>0.0071999999999999998</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <link name='robot_shoulder_link'>
+        <pose relative_to='robot_base'>0 0 0.16300000000000001 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>3.7000000000000002</mass>
+          <inertia>
+            <ixx>0.010267500000000001</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>0.010267500000000001</iyy>
+            <iyz>0</iyz>
+            <izz>0.0066600000000000001</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_shoulder_collision'>
+          <pose>0 0 -0.040000000000000001 0 0 0</pose>
+          <geometry>
+            <capsule>
+              <radius>0.059999999999999998</radius>
+              <length>0.12</length>
+            </capsule>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_shoulder_collision'>
+          <pose>0 0 -0.040000000000000001 0 0 0</pose>
+          <geometry>
+            <capsule>
+              <radius>0.059999999999999998</radius>
+              <length>0.12</length>
+            </capsule>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_upper_arm_link'>
+        <pose relative_to='robot_shoulder_link'>0 0.13800000000000001 0 0 1.5707963267948966 0</pose>
+        <inertial>
+          <pose>0 0 0.21249999999999999 0 0 0</pose>
+          <mass>8.3930000000000007</mass>
+          <inertia>
+            <ixx>0.13388600000000001</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>0.13388600000000001</iyy>
+            <iyz>0</iyz>
+            <izz>0.0151074</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_upper_arm_1_collision'>
+          <pose>0 -0.040000000000000001 0 1.5707963267948963 0 0</pose>
+          <geometry>
+            <capsule>
+              <radius>0.059999999999999998</radius>
+              <length>0.12</length>
+            </capsule>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_upper_arm_1_collision'>
+          <pose>0 -0.040000000000000001 0 1.5707963267948963 0 0</pose>
+          <geometry>
+            <capsule>
+              <radius>0.059999999999999998</radius>
+              <length>0.12</length>
+            </capsule>
+          </geometry>
+        </visual>
+        <collision name='collision_robot_upper_arm_2_collision'>
+          <pose>0 0 0.20000000000000001 0 0 0</pose>
+          <geometry>
+            <capsule>
+              <radius>0.050000000000000003</radius>
+              <length>0.40000000000000002</length>
+            </capsule>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_upper_arm_2_collision'>
+          <pose>0 0 0.20000000000000001 0 0 0</pose>
+          <geometry>
+            <capsule>
+              <radius>0.050000000000000003</radius>
+              <length>0.40000000000000002</length>
+            </capsule>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_forearm_link'>
+        <pose relative_to='robot_upper_arm_link'>0 -0.13100000000000001 0.42499999999999999 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0.19600000000000001 0 0 0</pose>
+          <mass>2.2749999999999999</mass>
+          <inertia>
+            <ixx>0.031179599999999998</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>0.031179599999999998</iyy>
+            <iyz>0</iyz>
+            <izz>0.0040949999999999997</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_forearm_1_collision'>
+          <pose>0 0.080000000000000002 0 1.5707963267948963 0 0</pose>
+          <geometry>
+            <capsule>
+              <radius>0.055</radius>
+              <length>0.12</length>
+            </capsule>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_forearm_1_collision'>
+          <pose>0 0.080000000000000002 0 1.5707963267948963 0 0</pose>
+          <geometry>
+            <capsule>
+              <radius>0.055</radius>
+              <length>0.12</length>
+            </capsule>
+          </geometry>
+        </visual>
+        <collision name='collision_robot_forearm_2_collision'>
+          <pose>0 0 0.20000000000000001 0 0 0</pose>
+          <geometry>
+            <capsule>
+              <radius>0.037999999999999999</radius>
+              <length>0.38</length>
+            </capsule>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_forearm_2_collision'>
+          <pose>0 0 0.20000000000000001 0 0 0</pose>
+          <geometry>
+            <capsule>
+              <radius>0.037999999999999999</radius>
+              <length>0.38</length>
+            </capsule>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_wrist_1_link'>
+        <pose relative_to='robot_forearm_link'>0 0 0.39200000000000002 0 1.5707963267948966 0</pose>
+        <inertial>
+          <pose>0 0.127 0 0 0 0</pose>
+          <mass>1.2190000000000001</mass>
+          <inertia>
+            <ixx>0.0025598999999999999</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>0.0025598999999999999</iyy>
+            <iyz>0</iyz>
+            <izz>0.0021941999999999999</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_wrist_1_collision'>
+          <pose>0 0.050000000000000003 0 1.5707963267948963 0 0</pose>
+          <geometry>
+            <capsule>
+              <radius>0.040000000000000001</radius>
+              <length>0.14000000000000001</length>
+            </capsule>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_wrist_1_collision'>
+          <pose>0 0.050000000000000003 0 1.5707963267948963 0 0</pose>
+          <geometry>
+            <capsule>
+              <radius>0.040000000000000001</radius>
+              <length>0.14000000000000001</length>
+            </capsule>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_wrist_2_link'>
+        <pose relative_to='robot_wrist_1_link'>0 0.127 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0.10000000000000001 0 0 0</pose>
+          <mass>1.2190000000000001</mass>
+          <inertia>
+            <ixx>0.0025598999999999999</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>0.0025598999999999999</iyy>
+            <iyz>0</iyz>
+            <izz>0.0021941999999999999</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_wrist_2_1_collision'>
+          <pose>0 0 0.040000000000000001 0 0 0</pose>
+          <geometry>
+            <capsule>
+              <radius>0.040000000000000001</radius>
+              <length>0.12</length>
+            </capsule>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_wrist_2_1_collision'>
+          <pose>0 0 0.040000000000000001 0 0 0</pose>
+          <geometry>
+            <capsule>
+              <radius>0.040000000000000001</radius>
+              <length>0.12</length>
+            </capsule>
+          </geometry>
+        </visual>
+        <collision name='collision_robot_wrist_2_2_collision'>
+          <pose>0 0.02 0.10000000000000001 1.5707963267948963 0 0</pose>
+          <geometry>
+            <capsule>
+              <radius>0.040000000000000001</radius>
+              <length>0.080000000000000002</length>
+            </capsule>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_wrist_2_2_collision'>
+          <pose>0 0.02 0.10000000000000001 1.5707963267948963 0 0</pose>
+          <geometry>
+            <capsule>
+              <radius>0.040000000000000001</radius>
+              <length>0.080000000000000002</length>
+            </capsule>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_wrist_3_link'>
+        <pose relative_to='robot_wrist_2_link'>0 0 0.10000000000000001 0 0 0</pose>
+        <inertial>
+          <pose>0 0.077168299999999995 0 0 0 1.5707963267948963</pose>
+          <mass>0.18890000000000001</mass>
+          <inertia>
+            <ixx>0.00013213400000000001</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>9.90863e-05</iyy>
+            <iyz>0</iyz>
+            <izz>9.90863e-05</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_wrist_3_collision'>
+          <pose>0 0.080000000000000002 0 1.5707963267948963 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.040000000000000001</radius>
+              <length>0.040000000000000001</length>
+            </cylinder>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_wrist_3_collision'>
+          <pose>0 0.080000000000000002 0 1.5707963267948963 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.040000000000000001</radius>
+              <length>0.040000000000000001</length>
+            </cylinder>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_tool'>
+        <pose relative_to='robot_wrist_3_link'>0 0.10000000000000001 0 -1.5707963267948963 0 0</pose>
+        <inertial>
+          <pose>0 0.10000000000000001 0 -1.5707963267948963 0 0</pose>
+          <mass>0</mass>
+          <inertia>
+            <ixx>0</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>0</iyy>
+            <iyz>0</iyz>
+            <izz>0</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <link name='robot_gripper_base_mount'>
+        <pose relative_to='robot_tool'>0 0 0.0070000000000000001 0 0 0</pose>
+        <inertial>
+          <pose>-0.00036058359582141568 8.5362748009374276e-05 -5.9199141450506514e-05 0.010714755468428419 -1.5679504769395483 3.1323570367538114</pose>
+          <mass>0.15000285516377976</mass>
+          <inertia>
+            <ixx>0.00010234548905162206</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>5.3599687185309639e-05</iyy>
+            <iyz>0</iyz>
+            <izz>5.2171763105066827e-05</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_gripper_base_mount_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/base_mount.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_gripper_base_mount_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/base_mount.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_gripper_base'>
+        <pose relative_to='robot_gripper_base_mount'>0 0 0.0038 0 0 -1.5707963267948963</pose>
+        <inertial>
+          <pose>0 -2.7039400000000001e-05 0.035467499999999999 -0.0030569806763237951 0 0</pose>
+          <mass>0.77744100000000005</mass>
+          <inertia>
+            <ixx>0.00026028500000000002</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>0.000225381</iyy>
+            <iyz>0</iyz>
+            <izz>0.00015270799999999999</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_gripper_base_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/base.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_gripper_base_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/base.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_gripper_right_driver'>
+        <pose relative_to='robot_gripper_base'>0 0.030601099999999999 0.054904000000000001 0 0 0</pose>
+        <inertial>
+          <pose>2.96931e-12 0.017754700000000002 0.00107314 1.6425151722801998 0 0</pose>
+          <mass>0.0089956299999999993</mass>
+          <inertia>
+            <ixx>1.72352e-06</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1.6090599999999999e-06</iyy>
+            <iyz>0</iyz>
+            <izz>3.22006e-07</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_gripper_right_driver_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/driver.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_gripper_right_driver_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/driver.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_gripper_right_coupler'>
+        <pose relative_to='robot_gripper_right_driver'>0 0.0315 -0.0041000000000000003 0 0 0</pose>
+        <inertial>
+          <pose>0 0.0030120899999999998 0.023217499999999999 0 0.12903854724165861 1.5707963267948963</pose>
+          <mass>0.0140974</mass>
+          <inertia>
+            <ixx>4.1620600000000001e-06</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>3.5221600000000001e-06</iyy>
+            <iyz>0</iyz>
+            <izz>8.8813100000000003e-07</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_gripper_right_coupler_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/coupler.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_gripper_right_coupler_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/coupler.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_gripper_right_spring_link'>
+        <pose relative_to='robot_gripper_base'>0 0.0132 0.060900000000000003 0 0 0</pose>
+        <inertial>
+          <pose>-8.6500500000000008e-09 0.018162399999999999 0.021265800000000001 -7.3001118465473339e-17 0.7068443151232261 1.5707963267948966</pose>
+          <mass>0.022164199999999998</mass>
+          <inertia>
+            <ixx>8.9685299999999993e-06</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>6.7173299999999996e-06</iyy>
+            <iyz>0</iyz>
+            <izz>2.6393100000000001e-06</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_gripper_right_spring_link_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/spring_link.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_gripper_right_spring_link_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/spring_link.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_gripper_right_follower'>
+        <pose relative_to='robot_gripper_right_spring_link'>0 0.055 0.037499999999999999 0 0 0</pose>
+        <inertial>
+          <pose>0 -0.011046 0.012478599999999999 0.32977818304979711 0 0</pose>
+          <mass>0.012522200000000001</mass>
+          <inertia>
+            <ixx>2.6741500000000001e-06</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>2.4559000000000001e-06</iyy>
+            <iyz>0</iyz>
+            <izz>6.0203100000000003e-07</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_gripper_right_follower_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/follower.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_gripper_right_follower_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/follower.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_gripper_right_pad'>
+        <pose relative_to='robot_gripper_right_follower'>0 -0.0189 0.013520000000000001 0 0 0</pose>
+        <inertial>
+          <pose>0 -0.0025000000000000001 0.018499999999999999 0 0 1.5707963267948963</pose>
+          <mass>0.0035000000000000001</mass>
+          <inertia>
+            <ixx>4.7395799999999999e-07</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>3.6458299999999998e-07</iyy>
+            <iyz>0</iyz>
+            <izz>1.23958e-07</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_gripper_right_pad1'>
+          <pose>0 -0.0025999999999999999 0.028125000000000001 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.021999999999999999 0.0080000000000000002 0.018749999999999999</size>
+            </box>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>0.69999999999999996</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_gripper_right_pad1'>
+          <pose>0 -0.0025999999999999999 0.028125000000000001 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.021999999999999999 0.0080000000000000002 0.018749999999999999</size>
+            </box>
+          </geometry>
+        </visual>
+        <collision name='collision_robot_gripper_right_pad2'>
+          <pose>0 -0.0025999999999999999 0.0093749999999999997 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.021999999999999999 0.0080000000000000002 0.018749999999999999</size>
+            </box>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>0.59999999999999998</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_gripper_right_pad2'>
+          <pose>0 -0.0025999999999999999 0.0093749999999999997 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.021999999999999999 0.0080000000000000002 0.018749999999999999</size>
+            </box>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_gripper_right_silicone_pad'>
+        <pose relative_to='robot_gripper_right_pad'>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>-4.761896082112331e-19 -0.0057999999523162798 0.018517375274782567 0 0 1.5707963267948963</pose>
+          <mass>0.001302811839479651</mass>
+          <inertia>
+            <ixx>2.0080432113253109e-07</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1.4953600644593616e-07</iyy>
+            <iyz>0</iyz>
+            <izz>5.1824181005175149e-08</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <link name='robot_gripper_left_driver'>
+        <pose relative_to='robot_gripper_base'>0 -0.030601099999999999 0.054904000000000001 0 0 3.1415926535897931</pose>
+        <inertial>
+          <pose>0 0.017754700000000002 0.00107314 1.6425151722801998 0 0</pose>
+          <mass>0.0089956299999999993</mass>
+          <inertia>
+            <ixx>1.72352e-06</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1.6090599999999999e-06</iyy>
+            <iyz>0</iyz>
+            <izz>3.22006e-07</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_gripper_left_driver_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/driver.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_gripper_left_driver_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/driver.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_gripper_left_coupler'>
+        <pose relative_to='robot_gripper_left_driver'>0 0.0315 -0.0041000000000000003 0 0 0</pose>
+        <inertial>
+          <pose>0 0.0030120899999999998 0.023217499999999999 0 0.12903854724165861 1.5707963267948963</pose>
+          <mass>0.0140974</mass>
+          <inertia>
+            <ixx>4.1620600000000001e-06</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>3.5221600000000001e-06</iyy>
+            <iyz>0</iyz>
+            <izz>8.8813100000000003e-07</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_gripper_left_coupler_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/coupler.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_gripper_left_coupler_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/coupler.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_gripper_left_spring_link'>
+        <pose relative_to='robot_gripper_base'>0 -0.0132 0.060900000000000003 0 0 3.1415926535897931</pose>
+        <inertial>
+          <pose>-8.6500500000000008e-09 0.018162399999999999 0.021265800000000001 -7.3001118465473339e-17 0.7068443151232261 1.5707963267948966</pose>
+          <mass>0.022164199999999998</mass>
+          <inertia>
+            <ixx>8.9685299999999993e-06</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>6.7173299999999996e-06</iyy>
+            <iyz>0</iyz>
+            <izz>2.6393100000000001e-06</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_gripper_left_spring_link_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/spring_link.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_gripper_left_spring_link_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/spring_link.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_gripper_left_follower'>
+        <pose relative_to='robot_gripper_left_spring_link'>0 0.055 0.037499999999999999 0 0 0</pose>
+        <inertial>
+          <pose>0 -0.011046 0.012478599999999999 0.32977818304979711 0 0</pose>
+          <mass>0.012522200000000001</mass>
+          <inertia>
+            <ixx>2.6741500000000001e-06</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>2.4559000000000001e-06</iyy>
+            <iyz>0</iyz>
+            <izz>6.0203100000000003e-07</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_gripper_left_follower_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/follower.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_gripper_left_follower_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>meshes/follower.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_gripper_left_pad'>
+        <pose relative_to='robot_gripper_left_follower'>0 -0.0189 0.013520000000000001 0 0 0</pose>
+        <inertial>
+          <pose>0 -0.0025000000000000001 0.018499999999999999 0 0 1.5707963267948963</pose>
+          <mass>0.0035000000000000001</mass>
+          <inertia>
+            <ixx>4.7395799999999999e-07</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>3.6458299999999998e-07</iyy>
+            <iyz>0</iyz>
+            <izz>1.23958e-07</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_robot_gripper_left_pad1'>
+          <pose>0 -0.0025999999999999999 0.028125000000000001 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.021999999999999999 0.0080000000000000002 0.018749999999999999</size>
+            </box>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>0.69999999999999996</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_gripper_left_pad1'>
+          <pose>0 -0.0025999999999999999 0.028125000000000001 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.021999999999999999 0.0080000000000000002 0.018749999999999999</size>
+            </box>
+          </geometry>
+        </visual>
+        <collision name='collision_robot_gripper_left_pad2'>
+          <pose>0 -0.0025999999999999999 0.0093749999999999997 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.021999999999999999 0.0080000000000000002 0.018749999999999999</size>
+            </box>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>0.59999999999999998</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_robot_gripper_left_pad2'>
+          <pose>0 -0.0025999999999999999 0.0093749999999999997 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.021999999999999999 0.0080000000000000002 0.018749999999999999</size>
+            </box>
+          </geometry>
+        </visual>
+      </link>
+      <link name='robot_gripper_left_silicone_pad'>
+        <pose relative_to='robot_gripper_left_pad'>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>-4.761896082112331e-19 -0.0057999999523162798 0.018517375274782567 0 0 1.5707963267948963</pose>
+          <mass>0.001302811839479651</mass>
+          <inertia>
+            <ixx>2.0080432113253109e-07</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1.4953600644593616e-07</iyy>
+            <iyz>0</iyz>
+            <izz>5.1824181005175149e-08</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+      </link>
+      <link name='robot_camera_d405'>
+        <pose relative_to='robot_tool'>0 0.070000000000000007 0.050000000000000003 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 3.1415926535897927 -1.2984050799066726 -1.5707963267948959</pose>
+          <mass>0.081144000000000008</mass>
+          <inertia>
+            <ixx>2.3856335999999989e-05</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1.5505265999999986e-05</iyy>
+            <iyz>0</iyz>
+            <izz>1.5505265999999986e-05</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <sensor name='robot_camera_d405' type='depth_camera'>
+          <pose>0 0 0 4.1266818226682419e-16 -1.2984050799066731 -1.5707963267948968</pose>
+          <topic>/ur5e/camara</topic>
+          <update_rate>50</update_rate>
+          <enable_metrics>false</enable_metrics>
+          <camera>
+            <pose>0 0 0 0 0 0</pose>
+            <horizontal_fov>1.0123</horizontal_fov>
+            <image>
+              <width>32</width>
+              <height>32</height>
+              <format>R_FLOAT32</format>
+              <anti_aliasing>4</anti_aliasing>
+            </image>
+            <camera_info_topic>__default__</camera_info_topic>
+            <trigger_topic></trigger_topic>
+            <triggered>false</triggered>
+            <clip>
+              <near>0.01</near>
+              <far>10</far>
+            </clip>
+            <save enabled='false'>
+              <path>__default__</path>
+            </save>
+            <visibility_mask>4294967295</visibility_mask>
+            <noise>
+              <type>none</type>
+              <mean>0</mean>
+              <stddev>0</stddev>
+            </noise>
+            <distortion>
+              <k1>0</k1>
+              <k2>0</k2>
+              <k3>0</k3>
+              <p1>0</p1>
+              <p2>0</p2>
+              <center>0.5 0.5</center>
+            </distortion>
+          </camera>
+        </sensor>
+      </link>
+      <joint name='fixed_world_robot_mocap_base_joint' type='fixed'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>world</parent>
+        <child>robot_mocap_base</child>
+      </joint>
+      <joint name='fixed_robot_mocap_base_robot_base_joint' type='fixed'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_mocap_base</parent>
+        <child>robot_base</child>
+      </joint>
+      <joint name='joint_robot_shoulder_pan_joint' type='revolute'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_base</parent>
+        <child>robot_shoulder_link</child>
+        <axis>
+          <xyz>0 0 1</xyz>
+          <limit>
+            <lower>-6.2832</lower>
+            <upper>6.2832</upper>
+            <effort>150</effort>
+            <velocity>inf</velocity>
+            <stiffness>100000000</stiffness>
+            <dissipation>1</dissipation>
+          </limit>
+          <dynamics>
+            <spring_reference>0</spring_reference>
+            <spring_stiffness>0</spring_stiffness>
+            <damping>51.879</damping>
+            <friction>0</friction>
+          </dynamics>
+        </axis>
+      </joint>
+      <joint name='joint_robot_shoulder_lift_joint' type='revolute'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_shoulder_link</parent>
+        <child>robot_upper_arm_link</child>
+        <axis>
+          <xyz>0 1 0</xyz>
+          <limit>
+            <lower>-6.2832</lower>
+            <upper>6.2832</upper>
+            <effort>150</effort>
+            <velocity>inf</velocity>
+            <stiffness>100000000</stiffness>
+            <dissipation>1</dissipation>
+          </limit>
+          <dynamics>
+            <spring_reference>0</spring_reference>
+            <spring_stiffness>0</spring_stiffness>
+            <damping>91.192</damping>
+            <friction>0</friction>
+          </dynamics>
+        </axis>
+      </joint>
+      <joint name='joint_robot_elbow_joint' type='revolute'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_upper_arm_link</parent>
+        <child>robot_forearm_link</child>
+        <axis>
+          <xyz>0 1 0</xyz>
+          <limit>
+            <lower>-3.1415</lower>
+            <upper>3.1415</upper>
+            <effort>150</effort>
+            <velocity>inf</velocity>
+            <stiffness>100000000</stiffness>
+            <dissipation>1</dissipation>
+          </limit>
+          <dynamics>
+            <spring_reference>0</spring_reference>
+            <spring_stiffness>0</spring_stiffness>
+            <damping>54.543</damping>
+            <friction>0</friction>
+          </dynamics>
+        </axis>
+      </joint>
+      <joint name='joint_robot_wrist_1_joint' type='revolute'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_forearm_link</parent>
+        <child>robot_wrist_1_link</child>
+        <axis>
+          <xyz>0 1 0</xyz>
+          <limit>
+            <lower>-6.2832</lower>
+            <upper>6.2832</upper>
+            <effort>28</effort>
+            <velocity>inf</velocity>
+            <stiffness>100000000</stiffness>
+            <dissipation>1</dissipation>
+          </limit>
+          <dynamics>
+            <spring_reference>0</spring_reference>
+            <spring_stiffness>0</spring_stiffness>
+            <damping>7.867</damping>
+            <friction>0</friction>
+          </dynamics>
+        </axis>
+      </joint>
+      <joint name='joint_robot_wrist_2_joint' type='revolute'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_wrist_1_link</parent>
+        <child>robot_wrist_2_link</child>
+        <axis>
+          <xyz>0 0 1</xyz>
+          <limit>
+            <lower>-6.2832</lower>
+            <upper>6.2832</upper>
+            <effort>28</effort>
+            <velocity>inf</velocity>
+            <stiffness>100000000</stiffness>
+            <dissipation>1</dissipation>
+          </limit>
+          <dynamics>
+            <spring_reference>0</spring_reference>
+            <spring_stiffness>0</spring_stiffness>
+            <damping>6.494</damping>
+            <friction>0</friction>
+          </dynamics>
+        </axis>
+      </joint>
+      <joint name='joint_robot_wrist_3_joint' type='revolute'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_wrist_2_link</parent>
+        <child>robot_wrist_3_link</child>
+        <axis>
+          <xyz>0 1 0</xyz>
+          <limit>
+            <lower>-6.2832</lower>
+            <upper>6.2832</upper>
+            <effort>28</effort>
+            <velocity>inf</velocity>
+            <stiffness>100000000</stiffness>
+            <dissipation>1</dissipation>
+          </limit>
+          <dynamics>
+            <spring_reference>0</spring_reference>
+            <spring_stiffness>0</spring_stiffness>
+            <damping>5.082</damping>
+            <friction>0</friction>
+          </dynamics>
+        </axis>
+      </joint>
+      <joint name='fixed_robot_wrist_3_link_robot_tool_joint' type='fixed'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_wrist_3_link</parent>
+        <child>robot_tool</child>
+      </joint>
+      <joint name='fixed_robot_tool_robot_gripper_base_mount_joint' type='fixed'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_tool</parent>
+        <child>robot_gripper_base_mount</child>
+      </joint>
+      <joint name='fixed_robot_gripper_base_mount_robot_gripper_base_joint' type='fixed'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_gripper_base_mount</parent>
+        <child>robot_gripper_base</child>
+      </joint>
+      <joint name='joint_robot_gripper_right_driver_joint' type='revolute'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_gripper_base</parent>
+        <child>robot_gripper_right_driver</child>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <limit>
+            <lower>0</lower>
+            <upper>0.8</upper>
+            <effort>inf</effort>
+            <velocity>inf</velocity>
+            <stiffness>100000000</stiffness>
+            <dissipation>1</dissipation>
+          </limit>
+          <dynamics>
+            <spring_reference>0</spring_reference>
+            <spring_stiffness>0</spring_stiffness>
+            <damping>5</damping>
+            <friction>0</friction>
+          </dynamics>
+        </axis>
+      </joint>
+      <joint name='joint_robot_gripper_right_coupler_joint' type='revolute'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_gripper_right_driver</parent>
+        <child>robot_gripper_right_coupler</child>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <limit>
+            <lower>-0.8727</lower>
+            <upper>0.8727</upper>
+            <effort>inf</effort>
+            <velocity>inf</velocity>
+            <stiffness>100000000</stiffness>
+            <dissipation>1</dissipation>
+          </limit>
+          <dynamics>
+            <spring_reference>0</spring_reference>
+            <spring_stiffness>0</spring_stiffness>
+            <damping>0.1</damping>
+            <friction>0</friction>
+          </dynamics>
+        </axis>
+      </joint>
+      <joint name='joint_robot_gripper_right_spring_link_joint' type='revolute'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_gripper_base</parent>
+        <child>robot_gripper_right_spring_link</child>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <limit>
+            <lower>-0.2967</lower>
+            <upper>0.8</upper>
+            <effort>inf</effort>
+            <velocity>inf</velocity>
+            <stiffness>100000000</stiffness>
+            <dissipation>1</dissipation>
+          </limit>
+          <dynamics>
+            <spring_reference>0</spring_reference>
+            <spring_stiffness>0</spring_stiffness>
+            <damping>0.1</damping>
+            <friction>0</friction>
+          </dynamics>
+        </axis>
+      </joint>
+      <joint name='joint_robot_gripper_right_follower_joint' type='revolute'>
+        <pose>0 -0.017999999999999999 0.0064999999999999997 0 0 0</pose>
+        <parent>robot_gripper_right_spring_link</parent>
+        <child>robot_gripper_right_follower</child>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <limit>
+            <lower>-1.57</lower>
+            <upper>0</upper>
+            <effort>inf</effort>
+            <velocity>inf</velocity>
+            <stiffness>100000000</stiffness>
+            <dissipation>1</dissipation>
+          </limit>
+          <dynamics>
+            <spring_reference>0</spring_reference>
+            <spring_stiffness>0</spring_stiffness>
+            <damping>0.1</damping>
+            <friction>0</friction>
+          </dynamics>
+        </axis>
+      </joint>
+      <joint name='fixed_robot_gripper_right_follower_robot_gripper_right_pad_joint' type='fixed'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_gripper_right_follower</parent>
+        <child>robot_gripper_right_pad</child>
+      </joint>
+      <joint name='fixed_robot_gripper_right_pad_robot_gripper_right_silicone_pad_joint' type='fixed'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_gripper_right_pad</parent>
+        <child>robot_gripper_right_silicone_pad</child>
+      </joint>
+      <joint name='joint_robot_gripper_left_driver_joint' type='revolute'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_gripper_base</parent>
+        <child>robot_gripper_left_driver</child>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <limit>
+            <lower>0</lower>
+            <upper>0.8</upper>
+            <effort>inf</effort>
+            <velocity>inf</velocity>
+            <stiffness>100000000</stiffness>
+            <dissipation>1</dissipation>
+          </limit>
+          <dynamics>
+            <spring_reference>0</spring_reference>
+            <spring_stiffness>0</spring_stiffness>
+            <damping>5</damping>
+            <friction>0</friction>
+          </dynamics>
+        </axis>
+      </joint>
+      <joint name='joint_robot_gripper_left_coupler_joint' type='revolute'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_gripper_left_driver</parent>
+        <child>robot_gripper_left_coupler</child>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <limit>
+            <lower>-0.8727</lower>
+            <upper>0.8727</upper>
+            <effort>inf</effort>
+            <velocity>inf</velocity>
+            <stiffness>100000000</stiffness>
+            <dissipation>1</dissipation>
+          </limit>
+          <dynamics>
+            <spring_reference>0</spring_reference>
+            <spring_stiffness>0</spring_stiffness>
+            <damping>0.1</damping>
+            <friction>0</friction>
+          </dynamics>
+        </axis>
+      </joint>
+      <joint name='joint_robot_gripper_left_spring_link_joint' type='revolute'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_gripper_base</parent>
+        <child>robot_gripper_left_spring_link</child>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <limit>
+            <lower>-0.2967</lower>
+            <upper>0.8</upper>
+            <effort>inf</effort>
+            <velocity>inf</velocity>
+            <stiffness>100000000</stiffness>
+            <dissipation>1</dissipation>
+          </limit>
+          <dynamics>
+            <spring_reference>0</spring_reference>
+            <spring_stiffness>0</spring_stiffness>
+            <damping>0.1</damping>
+            <friction>0</friction>
+          </dynamics>
+        </axis>
+      </joint>
+      <joint name='joint_robot_gripper_left_follower_joint' type='revolute'>
+        <pose>0 -0.017999999999999999 0.0064999999999999997 0 0 0</pose>
+        <parent>robot_gripper_left_spring_link</parent>
+        <child>robot_gripper_left_follower</child>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <limit>
+            <lower>-1.57</lower>
+            <upper>0</upper>
+            <effort>inf</effort>
+            <velocity>inf</velocity>
+            <stiffness>100000000</stiffness>
+            <dissipation>1</dissipation>
+          </limit>
+          <dynamics>
+            <spring_reference>0</spring_reference>
+            <spring_stiffness>0</spring_stiffness>
+            <damping>0.1</damping>
+            <friction>0</friction>
+          </dynamics>
+        </axis>
+      </joint>
+      <joint name='fixed_robot_gripper_left_follower_robot_gripper_left_pad_joint' type='fixed'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_gripper_left_follower</parent>
+        <child>robot_gripper_left_pad</child>
+      </joint>
+      <joint name='fixed_robot_gripper_left_pad_robot_gripper_left_silicone_pad_joint' type='fixed'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_gripper_left_pad</parent>
+        <child>robot_gripper_left_silicone_pad</child>
+      </joint>
+      <joint name='fixed_robot_tool_robot_camera_d405_joint' type='fixed'>
+        <pose>0 0 0 0 0 0</pose>
+        <parent>robot_tool</parent>
+        <child>robot_camera_d405</child>
+      </joint>
+    <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>joint_robot_shoulder_pan_joint</joint_name>
+        <topic>/ur5e/shoulder_pan_joint/cmd_pos</topic>
+        <p_gain>162.983</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <cmd_max>150</cmd_max>
+        <cmd_min>-150</cmd_min>
+        <initial_position>2.8392</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>joint_robot_shoulder_lift_joint</joint_name>
+        <topic>/ur5e/shoulder_lift_joint/cmd_pos</topic>
+        <p_gain>286.487</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <cmd_max>150</cmd_max>
+        <cmd_min>-150</cmd_min>
+        <initial_position>-1.6602</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>joint_robot_elbow_joint</joint_name>
+        <topic>/ur5e/elbow_joint/cmd_pos</topic>
+        <p_gain>171.352</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <cmd_max>150</cmd_max>
+        <cmd_min>-150</cmd_min>
+        <initial_position>2.0153</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>joint_robot_wrist_1_joint</joint_name>
+        <topic>/ur5e/wrist_1_joint/cmd_pos</topic>
+        <p_gain>24.714</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <cmd_max>28</cmd_max>
+        <cmd_min>-28</cmd_min>
+        <initial_position>-1.9259</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>joint_robot_wrist_2_joint</joint_name>
+        <topic>/ur5e/wrist_2_joint/cmd_pos</topic>
+        <p_gain>20.402</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <cmd_max>28</cmd_max>
+        <cmd_min>-28</cmd_min>
+        <initial_position>-1.5708</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>joint_robot_wrist_3_joint</joint_name>
+        <topic>/ur5e/wrist_3_joint/cmd_pos</topic>
+        <p_gain>15.965</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <cmd_max>28</cmd_max>
+        <cmd_min>-28</cmd_min>
+        <initial_position>-0.3024</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>joint_robot_gripper_left_driver_joint</joint_name>
+        <topic>/ur5e/gripper/cmd_pos</topic>
+        <p_gain>100</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <cmd_max>5</cmd_max>
+        <cmd_min>-5</cmd_min>
+        <initial_position>0.3</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>joint_robot_gripper_right_driver_joint</joint_name>
+        <topic>/ur5e/gripper/cmd_pos</topic>
+        <p_gain>100</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <cmd_max>5</cmd_max>
+        <cmd_min>-5</cmd_min>
+        <initial_position>0.3</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>joint_robot_gripper_left_spring_link_joint</joint_name>
+        <topic>/ur5e/gripper/spring_link/cmd_pos</topic>
+        <p_gain>10</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <cmd_max>2</cmd_max>
+        <cmd_min>-2</cmd_min>
+        <initial_position>0.3</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>joint_robot_gripper_right_spring_link_joint</joint_name>
+        <topic>/ur5e/gripper/spring_link/cmd_pos</topic>
+        <p_gain>10</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <cmd_max>2</cmd_max>
+        <cmd_min>-2</cmd_min>
+        <initial_position>0.3</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>joint_robot_gripper_left_follower_joint</joint_name>
+        <topic>/ur5e/gripper/follower/cmd_pos</topic>
+        <p_gain>10</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <cmd_max>2</cmd_max>
+        <cmd_min>-2</cmd_min>
+        <initial_position>-0.29</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>joint_robot_gripper_right_follower_joint</joint_name>
+        <topic>/ur5e/gripper/follower/cmd_pos</topic>
+        <p_gain>10</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <cmd_max>2</cmd_max>
+        <cmd_min>-2</cmd_min>
+        <initial_position>-0.29</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>joint_robot_gripper_left_coupler_joint</joint_name>
+        <topic>/ur5e/gripper/coupler/cmd_pos</topic>
+        <p_gain>10</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <cmd_max>2</cmd_max>
+        <cmd_min>-2</cmd_min>
+        <initial_position>0.0</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>joint_robot_gripper_right_coupler_joint</joint_name>
+        <topic>/ur5e/gripper/coupler/cmd_pos</topic>
+        <p_gain>10</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <cmd_max>2</cmd_max>
+        <cmd_min>-2</cmd_min>
+        <initial_position>0.0</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher"/>
+    </model>
+    <model name='model_for_cube_cube'>
+      <static>false</static>
+      <self_collide>false</self_collide>
+      <allow_auto_disable>true</allow_auto_disable>
+      <enable_wind>false</enable_wind>
+      <pose>0 0 0 0 0 0</pose>
+      <link name='cube_cube'>
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>0.050000000000000003</mass>
+          <inertia>
+            <ixx>1.3333333333333335e-05</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>1.3333333333333335e-05</iyy>
+            <iyz>0</iyz>
+            <izz>1.3333333333333335e-05</izz>
+          </inertia>
+        </inertial>
+        <enable_wind>false</enable_wind>
+        <collision name='collision_cube_cube_geom'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.040000000000000001 0.040000000000000001 0.040000000000000001</size>
+            </box>
+          </geometry>
+          <surface>
+            <contact>
+              <collide_bitmask>255</collide_bitmask>
+            </contact>
+            <friction>
+              <ode>
+                <mu>1</mu>
+                <mu2>1</mu2>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+                <fdir1>0 0 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual_cube_cube_geom'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.040000000000000001 0.040000000000000001 0.040000000000000001</size>
+            </box>
+          </geometry>
+          <cast_shadows>true</cast_shadows>
+          <laser_retro>0</laser_retro>
+          <transparency>0</transparency>
+          <visibility_flags>4294967295</visibility_flags>
+          <material>
+            <ambient>0.800000012 0.200000003 0.200000003 1</ambient>
+            <diffuse>0.800000012 0.200000003 0.200000003 1</diffuse>
+            <specular>0.800000012 0.200000003 0.200000003 1</specular>
+            <emissive>0 0 0 1</emissive>
+            <render_order>0</render_order>
+            <lighting>true</lighting>
+            <double_sided>false</double_sided>
+            <shader type='pixel'/>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <atmosphere type='adiabatic'>
+      <temperature>288.14999999999998</temperature>
+      <pressure>101325</pressure>
+      <temperature_gradient>-0.0064999999999999997</temperature_gradient>
+    </atmosphere>
+    <scene>
+      <ambient>0.400000006 0.400000006 0.400000006 1</ambient>
+      <background>0.699999988 0.699999988 0.699999988 1</background>
+      <grid>true</grid>
+      <origin_visual>true</origin_visual>
+      <shadows>true</shadows>
+    </scene>
+  </world>
+</sdf>
