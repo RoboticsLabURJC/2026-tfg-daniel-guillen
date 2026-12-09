@@ -20,10 +20,7 @@ ANGULOS_INICIALES = np.array(
 
 
 def construir_obs(angulos, velocidades, ultima_accion, destino_base, imagen, sesion_giro):
-  """Devuelve las 40 observaciones del actor con forma (1, 40).
-
-  angulos y velocidades van en el orden de ANGULOS_INICIALES, e imagen ya preparada
-  como en mjlab (1, 1, 32, 32).
+  """Devuelve las 40 observaciones del actor.
   """
   # mjlab da los ángulos respecto a la postura inicial.
   joint_pos = angulos - ANGULOS_INICIALES

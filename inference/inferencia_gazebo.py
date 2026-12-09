@@ -60,6 +60,7 @@ DISTANCIA_MAXIMA = 0.5  # cutoff_distance de la cámara en mjlab
 DESTINO = np.array([0.45, 0.10, 0.02], dtype=np.float32)  # respecto a la base del robot
 PASO = 0.02  # la red da una orden cada 0.02 s, como al entrenar
 PASOS_FISICA = 20  # PASO / max_step_size del SDF (0.02 / 0.001)
+PASOS_ESPERA = 150  # 3 s para que el robot llegue a la postura inicial y se quede quieto
 
 # GripperSpeedLimitActionCfg en src/tfg/env_cfgs.py.
 PINZA_INICIAL = 0.3
@@ -164,7 +165,9 @@ def main():
     avanzar(node)
 
   colocar_cubo(node)
-  avanzar(node)
+  # Como con el robot real: esperar a que llegue a la postura inicial antes de empezar.
+  for i in range(PASOS_ESPERA):
+    avanzar(node)
   objetivo_pinza = angulos[10]
 
   while True:
